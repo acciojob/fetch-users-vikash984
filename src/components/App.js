@@ -2,26 +2,26 @@ import React, { useState } from "react";
 import axios from "axios";
 
 const UserList = () => {
-  const [users, setUsers] = useState([]);     // Store user data
-  const [loading, setLoading] = useState(false); // Loading state
-  const [error, setError] = useState(null);   // Error state
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const fetchUsers = async () => {
+  const fetchUsers = () => {
     setLoading(true);
     setError(null);
     setUsers([]);
-    try {
-      const response = await axios.get("https://reqres.in/api/users");
-      const fetchedUsers = response.data.data; // API returns users inside data.data
-      setUsers(fetchedUsers);
-      if (fetchedUsers.length === 0) {
-        setError("No users found.");
-      }
-    } catch (err) {
-      setError("Failed to fetch users.");
-    } finally {
-      setLoading(false);
-    }
+
+    axios
+      .get("https://reqres.in/api/users")
+      .then((response) => {
+        const fetchedUsers = response.data.data;
+        setUsers(fetchedUsers);
+        if (fetchedUsers.length === 0) {
+          setError("No users found.");
+        }
+      })
+      .catch(() => setError("Failed to fetch users."))
+      .finally(() => setLoading(false));
   };
 
   return (
@@ -48,7 +48,13 @@ const UserList = () => {
             {users.map(({ id, first_name, last_name, email, avatar }) => (
               <tr key={id}>
                 <td>
-                  <img src={avatar} alt={`${first_name} ${last_name}`} width="50" height="50" style={{ borderRadius: "50%" }} />
+                  <img
+                    src={avatar}
+                    alt={`${first_name} ${last_name}`}
+                    width="50"
+                    height="50"
+                    style={{ borderRadius: "50%" }}
+                  />
                 </td>
                 <td>{first_name}</td>
                 <td>{last_name}</td>
@@ -63,4 +69,3 @@ const UserList = () => {
 };
 
 export default UserList;
-
